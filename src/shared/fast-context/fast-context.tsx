@@ -49,37 +49,30 @@ export const createFastContext = <State extends Record<string, unknown>>(
     </FastContext.Provider>
   )
 
-  type UseFastContextResult = Record<
-    keyof State,
-    { snapshot: State[keyof State]; set: (value: State[keyof State]) => void }
-  >
+  type UseFastContextResult<K extends keyof State> = {
+    snapshot: State[K]
+    set: (value: State[K]) => void
+  }
 
-  type UseFastContext = (fieldNames: (keyof State)[]) => UseFastContextResult
-
-  const useFastContext: UseFastContext = (fieldNames) => {
+  const useFastContext = <K extends keyof State>(
+    fieldName: K,
+  ): UseFastContextResult<K> => {
     const fastContext = useContext(FastContext)
     if (!fastContext) {
       throw new Error('Fast context not found')
     }
 
-    const result = {} as UseFastContextResult
+    const snapshot = useSyncExternalStore(
+      fastContext.subscribe,
+      () => fastContext.get()[fieldName],
+      () => initialState[fieldName],
+    )
 
-    // eslint-disable-next-line no-restricted-syntax
-    for (const fieldName of fieldNames) {
-      result[fieldName] = {
-        set: (value: State[keyof State]) =>
-          fastContext.set({ [fieldName]: value } as Partial<State>),
-
-        // eslint-disable-next-line react-hooks/rules-of-hooks
-        snapshot: useSyncExternalStore(
-          fastContext.subscribe,
-          () => fastContext.get()[fieldName],
-          () => initialState[fieldName],
-        ),
-      }
+    return {
+      set: (value: State[K]) =>
+        fastContext.set(({ [fieldName]: value } as unknown) as Partial<State>),
+      snapshot,
     }
-
-    return result
   }
 
   return {

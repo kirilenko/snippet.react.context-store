@@ -12,9 +12,7 @@ type IncrementButtonProps = {
 export const IncrementButton: FC<IncrementButtonProps> = ({
   stateFieldName,
 }) => {
-  const { set, snapshot } = useFastContextCounters([stateFieldName])[
-    stateFieldName
-  ]
+  const { set, snapshot } = useFastContextCounters(stateFieldName)
 
   return (
     <button

@@ -17,9 +17,7 @@ export const Count: FC<CountProps> = ({ stateFieldName }) => {
     stateFieldName,
   )
 
-  const { snapshot: count } = useFastContextCounters([stateFieldName])[
-    stateFieldName
-  ]
+  const { snapshot: count } = useFastContextCounters(stateFieldName)
 
   return (
     <div className="m-4">
