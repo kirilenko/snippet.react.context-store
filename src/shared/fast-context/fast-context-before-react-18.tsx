@@ -83,7 +83,6 @@ export const createFastContextBeforeReact18 = <
         fastContext.subscribe(fieldName, () =>
           setSnapshot(fastContext.get()[fieldName]),
         ),
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       [fastContext, fieldName],
     )
 

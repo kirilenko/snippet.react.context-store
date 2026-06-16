@@ -1,4 +1,5 @@
-import { useAppSelector } from '@modules/redux-counters/store' // eslint-disable-line import/no-internal-modules
+import { useAppSelector } from '@modules/redux-counters/store'
+
 import { ReduxCountersState } from './redux-counters.slice'
 
 export const useReduxCountersSelector = (

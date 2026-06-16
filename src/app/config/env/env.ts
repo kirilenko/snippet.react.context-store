@@ -9,9 +9,9 @@ const envConfig: Record<EnvKey, 'boolean' | 'number' | 'string'> = {
 export const env: Record<
   EnvKey,
   boolean | null | number | string
-> = Object.keys(envConfig).reduce((acc, key) => {
+> = Object.keys(envConfig).reduce<Record<EnvKey, boolean | null | number | string>>((acc, key) => {
   const type = envConfig[key as EnvKey]
-  const value = import.meta.env[key as EnvKey] ?? null
+  const value = (import.meta.env[key] as string | undefined) ?? null
   if (value === null) {
     return { ...acc, [key]: null }
   }

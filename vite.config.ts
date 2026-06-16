@@ -9,8 +9,8 @@ export default defineConfig(({ mode }) => ({
     sourcemap: mode !== 'production',
     target: 'esnext',
   },
+  plugins: [react(), tailwindcss()],
   resolve: {
     tsconfigPaths: true,
   },
-  plugins: [react(), tailwindcss()],
 }))

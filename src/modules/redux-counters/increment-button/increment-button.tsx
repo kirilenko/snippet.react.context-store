@@ -1,7 +1,6 @@
 import { FC } from 'react'
-
-import { ReduxCountersState } from '@modules/redux-counters/redux-counters.slice' // eslint-disable-line import/no-internal-modules
-import { useReduxCountersAction } from '@modules/redux-counters/use.redux-counters.action' // eslint-disable-line import/no-internal-modules
+import { ReduxCountersState } from '@modules/redux-counters/redux-counters.slice'
+import { useReduxCountersAction } from '@modules/redux-counters/use.redux-counters.action'
 
 type IncrementButtonProps = {
   stateFieldName: keyof ReduxCountersState
