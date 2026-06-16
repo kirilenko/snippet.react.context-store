@@ -12,6 +12,7 @@
   "scripts": {
     "setup": "./scripts/nvm-use.sh && pnpm i && pnpm audit",
     "dev": "vite --port 3001",
+    "lint": "tsc --noEmit && eslint .",
     "lint:styles": "stylelint --fix 'src/**/**.{css,style.ts}'",
     "lint:scripts": "eslint . --fix",
     "format": "pnpm lint:styles && pnpm lint:scripts && scripts/postformat.sh",
