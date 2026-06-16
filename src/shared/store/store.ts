@@ -6,8 +6,8 @@ type Listener<State extends S> = (state: State) => void
 
 type Store<State extends S> = {
   getState: () => State
-  setState: (newState: State) => void
-  subscribe: (listener: Listener<State>) => () => void
+  setState: (patch: Partial<State>) => void
+  subscribe: (fieldName: keyof State, listener: Listener<State>) => () => void
 }
 
 export const createStore = <State extends S>(
@@ -15,17 +15,22 @@ export const createStore = <State extends S>(
 ): Store<State> => {
   let currentState = initialState
 
-  const listeners = new Set<Listener<State>>()
+  const listeners = new Map<keyof State, Set<Listener<State>>>()
 
   return {
     getState: (): State => currentState,
-    setState: (newState) => {
-      currentState = newState
-      listeners.forEach((listener) => listener(currentState))
+    setState: (patch) => {
+      currentState = { ...currentState, ...patch }
+      Object.keys(patch).forEach((key) => {
+        listeners.get(key as keyof State)?.forEach((listener) => listener(currentState))
+      })
     },
-    subscribe: (listener) => {
-      listeners.add(listener)
-      return () => listeners.delete(listener)
+    subscribe: (fieldName, listener) => {
+      if (!listeners.has(fieldName)) {
+        listeners.set(fieldName, new Set())
+      }
+      listeners.get(fieldName)!.add(listener)
+      return () => listeners.get(fieldName)!.delete(listener)
     },
   }
 }
@@ -44,7 +49,12 @@ export const snapshotHookCreator = <State extends S>(
     stateFieldName,
   ])
 
-  return useSyncExternalStore(store.subscribe, () => selector(store.getState()))
+  const subscribeToField = useCallback(
+    (onStoreChange: () => void) => store.subscribe(stateFieldName, onStoreChange),
+    [stateFieldName],
+  )
+
+  return useSyncExternalStore(subscribeToField, () => selector(store.getState()))
 }
 
 // for React < 18:
@@ -59,9 +69,10 @@ export const snapshot17HookCreator = <State extends S>(
     selector(store.getState()),
   )
 
-  useEffect(() => store.subscribe((state) => setSnapshot(selector(state))), [
-    selector,
-  ])
+  useEffect(
+    () => store.subscribe(stateFieldName, (state) => setSnapshot(selector(state))),
+    [selector, stateFieldName],
+  )
 
   return snapshot
 }
