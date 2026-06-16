@@ -17,7 +17,7 @@ export const createFastContextBeforeReact18 = <
   type FastContextValue = {
     get: () => State
     set: (value: Partial<State>) => void
-    subscribe: (callback: () => void) => () => void
+    subscribe: (fieldName: keyof State, callback: () => void) => () => void
   }
 
   const useFastContextValue = (): FastContextValue => {
@@ -25,17 +25,25 @@ export const createFastContextBeforeReact18 = <
 
     const get = useCallback(() => stateRef.current, [])
 
-    const subscribers = useRef(new Set<() => void>())
+    const subscribers = useRef(new Map<keyof State, Set<() => void>>())
 
     const set = useCallback((value: Partial<State>) => {
       stateRef.current = { ...stateRef.current, ...value }
-      subscribers.current.forEach((callback) => callback())
+      Object.keys(value).forEach((key) => {
+        subscribers.current.get(key as keyof State)?.forEach((cb) => cb())
+      })
     }, [])
 
-    const subscribe = useCallback((callback: () => void) => {
-      subscribers.current.add(callback)
-      return () => subscribers.current.delete(callback)
-    }, [])
+    const subscribe = useCallback(
+      (fieldName: keyof State, callback: () => void) => {
+        if (!subscribers.current.has(fieldName)) {
+          subscribers.current.set(fieldName, new Set())
+        }
+        subscribers.current.get(fieldName)!.add(callback)
+        return () => subscribers.current.get(fieldName)!.delete(callback)
+      },
+      [],
+    )
 
     return { get, set, subscribe }
   }
@@ -72,9 +80,11 @@ export const createFastContextBeforeReact18 = <
 
     useEffect(
       () =>
-        fastContext.subscribe(() => setSnapshot(fastContext.get()[fieldName])),
+        fastContext.subscribe(fieldName, () =>
+          setSnapshot(fastContext.get()[fieldName]),
+        ),
       // eslint-disable-next-line react-hooks/exhaustive-deps
-      [fastContext],
+      [fastContext, fieldName],
     )
 
     return {
