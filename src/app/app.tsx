@@ -1,5 +1,4 @@
 import { FC } from 'react'
-import { Global } from '@emotion/react'
 
 import { env } from '@app/config'
 import { ContextCounters } from '@modules/context-counters'
@@ -10,16 +9,13 @@ import { StoreCounters } from '@modules/store-counters'
 import { StoreCounters as StoreCountersBeforeReact18 } from '@modules/store-counters-before-react-18'
 
 import './styles/tailwind.css'
-import { AppStyle } from './styles/app.style'
-import { GlobalStyles } from './styles/global.style'
 
 const approveChar = '\u2713'
 const declineChar = '\u2717'
 
 export const App: FC = () => (
   <>
-    <Global styles={GlobalStyles} />
-    <AppStyle>
+    <div className="flex h-full w-full flex-col items-start justify-start gap-4 overflow-auto p-16">
       <p className="text-sm">
         It is an experiment to compare the performance of the context API and
         the store pattern.
@@ -68,7 +64,7 @@ export const App: FC = () => (
         depended on another field of the store).
       </p>
       <ReduxCounters />
-    </AppStyle>
+    </div>
     <span className="hidden">{env.VITE_TIMESTAMP}</span>
   </>
 )
