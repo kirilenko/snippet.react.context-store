@@ -6,6 +6,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "setup": "./scripts/nvm-use.sh && pnpm i && pnpm audit",
     "dev": "vite --port 3001",
