@@ -1,6 +1,5 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig, splitVendorChunkPlugin } from 'vite'
-import tsconfigPaths from 'vite-tsconfig-paths'
+import { defineConfig } from 'vite'
 
 export default defineConfig(({ mode }) => ({
   build: {
@@ -9,17 +8,8 @@ export default defineConfig(({ mode }) => ({
     sourcemap: mode !== 'production',
     target: 'esnext',
   },
-  esbuild: {
-    define: {
-      this: 'window',
-    },
-    jsxInject: "import * as React from 'react'",
-    logOverride: { 'this-is-undefined-in-esm': 'silent' }, // https://github.com/vitejs/vite/issues/8644#issuecomment-1159308803
-  },
-  optimizeDeps: {
-    esbuildOptions: {
-      target: 'es2020',
-    },
+  resolve: {
+    tsconfigPaths: true,
   },
   plugins: [
     react({
@@ -41,9 +31,6 @@ export default defineConfig(({ mode }) => ({
           ],
         ],
       },
-      // jsxRuntime: 'classic',
     }),
-    tsconfigPaths(),
-    splitVendorChunkPlugin(),
   ],
 }))
