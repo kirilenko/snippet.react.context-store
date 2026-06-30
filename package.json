@@ -35,7 +35,7 @@
     "@types/node": "^25.9.3",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.2",
+    "@vitejs/plugin-react": "^6.0.3",
     "eslint": "^9.36.0",
     "eslint-config-k8": "^1.5.2",
     "eslint-import-resolver-typescript": "^4.4.4",
